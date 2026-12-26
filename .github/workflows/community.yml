@@ -1,0 +1,28 @@
+name: community
+on:
+  issues:
+    types: [opened, edited, labeled]
+permissions: {contents: write, issues: write}
+concurrency: {group: community}
+jobs:
+  check:
+    # Only people with rights on this repository can set labels: "approved" publishes, "removed" takes down.
+    if: github.event.action != 'labeled' || github.event.label.name == 'approved' || github.event.label.name == 'removed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMBER: ${{ github.event.issue.number }}
+      MODE: ${{ github.event.action != 'labeled' && 'check' || (github.event.label.name == 'approved' && 'add' || 'remove') }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node check.mjs "$MODE"
+      - name: Save
+        if: env.MODE != 'check'
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add items index.json; git diff --cached --quiet || { git commit -qm "Community entry $NUMBER: $MODE"; git push -q; }
+      - run: gh issue comment "$NUMBER" --body-file reply.txt
+      - name: Close finished entries
+        if: env.MODE != 'check'
+        run: gh issue close "$NUMBER"
