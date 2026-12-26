@@ -7,4 +7,6 @@ Animations and profiles for the BW001K keyboard. The settings app shows them und
 - **By submitting** you confirm that you made it and that everyone may use and change it on their keyboard, for free.
 - **Report something:** comment on its entry, or open a new issue.
 
+`examples/` holds the animations and profiles that come with the project.
+
 For the maintainer: set the label `approved` on an issue to publish it, and `removed` to take it down.
