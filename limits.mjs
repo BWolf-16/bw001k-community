@@ -15,5 +15,5 @@ const pipe=async(b,s,max)=>{const r=new Blob([b]).stream().pipeThrough(s).getRea
 export async function decode(text){const m=String(text).trim().match(/^(BWA1|BWP1)\.([\w-]{4,20000})$/);if(!m)throw Error('This is not a share code. It starts with BWA1 or BWP1.');let b;try{b=await pipe(Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),new DecompressionStream('deflate-raw'),1e5)}catch{int(-1,0,0)}
   if(m[1]==='BWA1')return{kind:'animation',data:cleanAnim(b)};let q;try{q=JSON.parse(new TextDecoder().decode(b))}catch{int(-1,0,0)}return{kind:'profile',data:cleanProfile(q)}}
 export const cleanText=(t,n)=>String(t??'').replace(/[\p{C}\p{Zl}\p{Zp}]/gu,' ').replace(/\s+/g,' ').trim().slice(0,n).trim();
-export const CATS={gaming:'Gaming',nature:'Nature',party:'Party',tech:'Tech and space',calm:'Calm',other:'Other'};
+export const CATS={gaming:'Gaming',nature:'Nature',party:'Party',cute:'Cute',modern:'Modern',tech:'Tech and space',calm:'Calm',other:'Other'};
 export const catOf=x=>typeof x==='string'&&Object.hasOwn(CATS,x.toLowerCase())?x.toLowerCase():'other';
