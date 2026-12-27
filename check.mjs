@@ -1,9 +1,9 @@
 // Checks a submission and keeps index.json. Reads the issue from GitHub's event file, never from a command line.
-import {readFileSync,writeFileSync,readdirSync,rmSync,existsSync,mkdirSync} from 'node:fs';import path from 'node:path';import {decode,cleanText} from './limits.mjs';
+import {readFileSync,writeFileSync,readdirSync,rmSync,existsSync,mkdirSync} from 'node:fs';import path from 'node:path';import {decode,cleanText,catOf} from './limits.mjs';
 const here=import.meta.dirname,dir=path.join(here,'items');mkdirSync(dir,{recursive:true});
 export async function parse(issue){const b=String(issue.body??'').replace(/\r/g,''),f=k=>(b.match(new RegExp('^'+k+':[ \\t]*(.*)$','m'))||[])[1]?.trim()??'';const kind=f('Kind').toLowerCase(),name=cleanText(f('Name'),40),code=f('Code');
   if(!['animation','profile'].includes(kind))throw Error('The "Kind:" line must say animation or profile.');if(name.length<3)throw Error('The name needs at least 3 characters.');const d=await decode(code);if(d.kind!==kind)throw Error('The code is not a '+kind+'.');
-  return{id:Number(issue.number),kind,name,author:cleanText(issue.user?.login,40),text:cleanText(f('Description'),160),code}}
+  return{id:Number(issue.number),kind,name,author:cleanText(issue.user?.login,40),text:cleanText(f('Description'),160),group:catOf(f('Category')),code}}
 // The examples come with the project. They are listed after everybody's entries.
 const examples=()=>{const d=path.join(here,'examples');return existsSync(d)?readdirSync(d).filter(f=>/^\d\d-.*\.json$/.test(f)).sort().map(f=>JSON.parse(readFileSync(path.join(d,f),'utf8'))):[]};
 export function rebuild(){const items=readdirSync(dir).filter(f=>/^\d+\.json$/.test(f)).map(f=>JSON.parse(readFileSync(path.join(dir,f),'utf8'))).sort((a,b)=>b.id-a.id);writeFileSync(path.join(here,'index.json'),JSON.stringify({items:[...items,...examples()]})+'\n');return items.length}
