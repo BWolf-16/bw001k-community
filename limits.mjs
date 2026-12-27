@@ -7,7 +7,7 @@ export function animOk(a,leds=83){const n=a.length;if(n<8||n>ANIM_MAX||a[5]>15||
 const TY={MACROS:32,POOL:1536,CHARS:96,NAME:24,HDR:9},CH=0xB000,MA=0xC000,UN=0xD010;
 const damaged=()=>{throw Error('The code is damaged or made for another keyboard.')},LV=[0,2,0x40,0x42];
 const cpOk=c=>c>=0x20&&c<=0x10FFFF&&!(c>=0xD800&&c<=0xDFFF)&&!(c>=0x7F&&c<=0x9F);
-const realKey=u=>u>=4&&u<0xE8;
+const realKey=u=>u>=4&&u<256;
 function poolRead(b){const out=[],seen=new Set();if(b.length>TY.POOL)return null;for(let at=0;at<b.length;){const r=b.slice(at),n=r[0]|r[1]<<8;if(r.length<TY.HDR||n<TY.HDR||n>r.length||r[2]>=TY.MACROS||seen.has(r[2])||(r[3]&3)>2||(r[3]>>2&3)>2||r[3]>>5||!r[4]||!r[5]||r[8]>TY.NAME||TY.HDR+r[8]>n)return null;
     const m={id:r[2],name:new TextDecoder().decode(Uint8Array.from(r.slice(9,9+r[8]))),run:r[3]&3,again:r[3]>>2&3,now:!!(r[3]&16),reps:r[4],step:r[5],pause:r[6]|r[7]<<8,steps:[]};let d=0;seen.add(m.id);
     for(let i=TY.HDR+r[8];i<n;){const c=r[i],z=[0,3,2,2,3,2,1,2,1][c],x=r[i+1],y=r[i+2];if(!z||i+z>n)return null;let s;
